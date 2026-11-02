@@ -1,0 +1,13 @@
+{
+  "name": "grs",
+  "version": "1.0.0",
+  "description": "Grievance Redressal System",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
