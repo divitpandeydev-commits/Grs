@@ -197,7 +197,7 @@
 
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../../api";
 
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
@@ -227,8 +227,8 @@ const UserDiscussionForum = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/forum/all"
+            const res = await api.get(
+                "/api/forum/all"
             );
 
             if (res.data.success) {
@@ -260,8 +260,8 @@ const UserDiscussionForum = () => {
 
         try {
 
-            const res = await axios.post(
-                "http://localhost:5000/api/forum/add",
+            const res = await api.post(
+                "/api/forum/add",
                 {
                     userId,
                     title: data.title,

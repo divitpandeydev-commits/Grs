@@ -83,16 +83,18 @@ as well as from the list.
 The backend address lives in one place for the pages that have been
 moved over: `client/src/api.js` creates a shared Axios instance whose
 base URL is `VITE_API_BASE_URL` from `client/.env` (see
-`client/.env.example`), defaulting to `http://localhost:5000`. Older
-pages still build their request URLs with the address hardcoded; moving
-them to the shared module is follow-up work.
+`client/.env.example`), defaulting to `http://localhost:5000`. Since
+Week 5 every page uses the shared module; no live code hardcodes the
+address any more.
 
 When the back end cannot be reached, the pages that have been wired up
 show a plain message instead of a blank page or a crash, and the
 complaint detail page falls back to the copy passed from the list with
-a warning that it may not be the latest. Full endpoint documentation
-is in [`server/API.md`](server/API.md); API tests run with
-`npm test` from `server/`.
+a warning that it may not be the latest. Passwords are stored as bcrypt
+hashes (Week 5) and login responses never include the password field.
+Full endpoint documentation is in [`server/API.md`](server/API.md);
+API tests run with `npm test` from `server/` (46 tests) and `npm test`
+from `client/` (6 tests).
 
 ---
 

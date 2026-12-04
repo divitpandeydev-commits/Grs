@@ -68,9 +68,18 @@ behaviour is kept as-is so existing front-end code does not break.
 - **Admin login** (`POST /api/admin/login`) returns a JSON Web Token
   (`token`, signed with `JWT_SECRET`, expires in 1 day) plus `adminId` and
   `name`. The front end stores the token and the admin id.
-- **User login** (`POST /api/user/login`) returns the full user document on
+- **User login** (`POST /api/user/login`) returns the user document on
   success and **no token**. The front end stores the user id in
   `localStorage` (`userId`) and sends it with later requests.
+- **Passwords are stored as bcrypt hashes (Week 5).** Registration and
+  change-password hash the password with `bcryptjs` (10 salt rounds)
+  before it is stored, and login compares with `bcrypt.compare` — the
+  plain password never reaches the database. The user login, user list
+  and user profile responses no longer include the `password` field.
+  **Migration note:** accounts created before Week 5 have plain-text
+  passwords stored, which will no longer verify. Re-seed the database
+  (`npm run seed` hashes the seed passwords) or re-register those
+  accounts; there is no automatic migration of old passwords.
 - **No route on the server verifies a token.** There is no authentication
   middleware anywhere in `server/` — any caller that knows an id can call
   admin-only routes such as `PUT /api/complaint/update/:id`. Adding a
@@ -113,9 +122,9 @@ current one.
 Notes: registration rejects a duplicate email (`"Email Already Registered"`)
 and a duplicate enrollment number (`"Enrollment Already Registered"`).
 Login rejects a non-active user (`"User Is Inactive"`). Change-password
-refuses when the new password equals the old one. The login response
-returns the whole user document, including the password field (see
-Section 7).
+refuses when the new password equals the old one. Since Week 5 the login,
+list and profile responses return the user **without** the `password`
+field, and passwords are stored as bcrypt hashes (see Section 3).
 
 ### 4.3 Colleges — mounted at `/api/college`
 
@@ -246,7 +255,9 @@ not rejected by the server today (see Section 7).
 ## 6. Tests
 
 `npm test` runs `tests/` with Node's built-in test runner
-(`node --test`). No extra test dependency is needed.
+(`node --test`). No extra test dependency is needed. The client has its
+own suite: `npm test` from `client/` runs `tests/status.test.js`
+(6 tests for the shared badge helper).
 
 `tests/complaint.test.js` (10 tests) starts the complaint router on a
 random local port and calls it over HTTP. Because there is no MongoDB in
@@ -259,24 +270,52 @@ in-memory fake (see the header comment in the test file). Covered:
 - `POST /add` — missing fields rejected, complete complaint accepted.
 - `PUT /update/:id` — status/reply update accepted.
 
-Result on 4 Dec 2026: **10 passed, 0 failed** (about 0.5 s).
+`tests/auth.test.js` (24 tests, added in Week 5) covers the user and
+admin routers the same way, with in-memory fake User and Admin models
+whose stored passwords are real bcrypt hashes. Covered: registration
+validation and duplicate email/enrollment checks; registration storing
+a bcrypt hash; login against the hash (right password, wrong password,
+unknown email, inactive user); login, list and profile responses never
+including the password field; change-password checking the old password
+against the hash and storing the new one hashed; block/unblock
+changing whether login works; admin registration (second admin
+refused), admin login returning a JWT, and admin change-password.
 
-Not covered by automated tests yet: the admin, user, college, session,
-complaint-type and forum routers, and any test against a real MongoDB.
-Those need a running database; the same fake-model pattern used in
-`tests/complaint.test.js` can be reused for them.
+`tests/complainttype.test.js` (8 tests, added in Week 5) covers the
+complaint-type router with an in-memory fake model: registration
+validation and duplicate-name check, the list and active-only list,
+update, soft delete and the status patch.
+
+`tests/integration.test.js` (4 tests, added in Week 4) checks the
+contract the front-end detail view depends on: the happy-path fetch,
+404, 400, and a request to a dead port failing.
+
+Result on 4 Dec 2026: **46 passed, 0 failed** (about 5 s, most of it
+bcrypt hashing in the auth tests). The client suite is **6 passed,
+0 failed**.
+
+Not covered by automated tests yet: the college, session and forum
+routers, and any test against a real MongoDB. Those need a running
+database; the same fake-model pattern used in `tests/complaint.test.js`
+can be reused for them. The front end has no browser tests: rendering
+and the API calls are checked by the production build (`npm run build`
+in `client/`) and the manual checklist in the Week 5 report.
 
 ## 7. Limitations, stated plainly
 
 1. **No authentication is enforced.** Only the admin login issues a JWT,
    and no route checks it. Admin-only routes are callable by anyone who
    knows the URL and an id.
-2. **Passwords are stored in plain text.** `bcryptjs` is listed in
-   `package.json` but is never used; registration saves the password
-   exactly as sent, and user login compares plain text. Passwords must be
-   hashed (bcrypt) before this app is used with real accounts.
-3. **User login returns the whole user document, including `password`.**
-   The response should exclude the password field.
+2. **Passwords are stored in plain text — FIXED in Week 5.** Registration,
+   change-password (user and admin) and the seed script now hash passwords
+   with `bcryptjs` (10 rounds) before storing them, and login compares with
+   `bcrypt.compare`. Accounts created before Week 5 still hold plain-text
+   passwords and will not verify: re-seed or re-register them (see
+   Section 3). The old plain-text comparison in user login
+   (`findOne({ email, password })`) is gone.
+3. **User login returns the whole user document, including `password` —
+   FIXED in Week 5.** The login, user-list and profile responses now strip
+   the `password` field before sending.
 4. **Inconsistent error reporting.** Most routes return HTTP 200 with a
    `msg` string for failures; only the Week 3 endpoint and a few
    `catch` blocks use 400/404/500.
@@ -285,13 +324,15 @@ Those need a running database; the same fake-model pattern used in
    enum is accepted. `PUT /api/user/update/:id` applies the whole request
    body, so a caller can change fields such as `status`.
 6. **Unused dependencies.** `nodemailer` is installed but never used
-   (no mail is sent anywhere); `bcryptjs` likewise (see 2).
+   (no mail is sent anywhere). `bcryptjs` is now used (see 2, fixed in
+   Week 5).
 7. **Hard delete is the exception, not the rule.** College, session,
    complaint-type and user "deletes" only set `status: "delete"`;
    only forum posts are really deleted.
-8. **No automated tests existed before Week 3.** The test suite added in
-   Week 3 covers the complaint router only, and with a stubbed model
-   rather than a live database.
+8. **Automated tests.** The suite (Week 3–5) covers the complaint,
+   user, admin and complaint-type routers, with stubbed models rather
+   than a live database. The college, session and forum routers have
+   no automated tests yet.
 9. **No live-database test was run for Week 3.** There is no MongoDB in
    this environment, so the new endpoint was verified by route tests
    (Section 6) and syntax checks only — not against a real database.

@@ -77,6 +77,26 @@ npm run build
 npm run preview
 ```
 
+## Testing
+
+- `npm test` (from `client/`) runs `tests/status.test.js` with Node's
+  built-in test runner: 6 unit tests for the shared badge helper in
+  `src/utils/status.js` (every complaint status and the unknown/missing
+  fallbacks). It is the only pure function in the front end, so it is
+  the only part with unit tests; the rest is React rendering and API
+  calls, which need a browser and a running back end.
+- `npm run build` is the front-end smoke check: it must pass, and the
+  built bundle is checked for the detail-view fetch and error messages.
+  Result on 4 Dec 2026 (Week 5): build passed, bundle 666.97 kB
+  (gzip 208.60 kB).
+- Manual checklist (no browser is available in this environment, so
+  run through it with the back end up): register → log in → submit a
+  complaint → see it in My Complaints → open its detail view → refresh
+  the detail URL → admin logs in → updates the complaint → the new
+  status and reply show on the detail view; then stop the back end and
+  confirm the pages show the "could not reach the server" message
+  instead of crashing.
+
 ## Notes
 
 - The detail view fetches its complaint from `GET /api/complaint/:id`
@@ -87,7 +107,8 @@ npm run preview
   running, the page says the server could not be reached — or, when the
   page was opened from the complaints list, shows the copy from the
   list with a warning that it may not be the latest.
-- Most pages still call the API with the address
-  `http://localhost:5000` written in the page file (62 places in 19
-  files). Only the detail view and the complaints list use the shared
-  `src/api.js` module so far; moving the rest is follow-up work.
+- Since Week 5 every page calls the API through the shared `src/api.js`
+  module, so the back-end address lives in exactly one place
+  (`VITE_API_BASE_URL`, default `http://localhost:5000`). The old
+  commented-out code in some pages still mentions the address, but no
+  live code hardcodes it any more.

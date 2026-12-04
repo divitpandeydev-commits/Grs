@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.png";
-import axios from "axios";
+import { api } from "../api";
 
 function UserRegister() {
 
@@ -27,10 +27,10 @@ function UserRegister() {
 
   const handlefetch = async () => {
     try {
-      const res1 = await axios.get('http://localhost:5000/api/college/active');
+      const res1 = await api.get('/api/college/active');
       console.log(res1);
       setCollege(res1.data.college)
-      const res2 = await axios.get('http://localhost:5000/api/session/active')
+      const res2 = await api.get('/api/session/active')
       setSession(res2.data.session)
       console.log(res2);
 
@@ -60,8 +60,8 @@ function UserRegister() {
 
     try {
 
-      const res = await axios.post(
-        "http://localhost:5000/api/user/register",
+      const res = await api.post(
+        "/api/user/register",
         data
       );
 

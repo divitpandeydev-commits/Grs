@@ -153,7 +153,7 @@
 
 
 import React, { useState } from "react";
-import axios from "axios";
+import { api } from "../../api";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
@@ -199,8 +199,8 @@ if (data.newPassword.length < 6) {
 
     try {
 
-      const res = await axios.put(
-        `http://localhost:5000/api/user/changepassword/${userId}`,
+      const res = await api.put(
+        `/api/user/changepassword/${userId}`,
         {
           oldPassword: data.oldPassword,
           newPassword: data.newPassword,

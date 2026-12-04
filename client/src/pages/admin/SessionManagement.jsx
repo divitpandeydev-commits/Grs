@@ -294,7 +294,7 @@ import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import Card from 'react-bootstrap/Card';
 import Table from 'react-bootstrap/Table';
-import axios from 'axios';
+import { api } from '../../api';
 import { useState, useEffect } from 'react';
 
 const SessionManagement = () => {
@@ -325,7 +325,7 @@ const SessionManagement = () => {
 
       if(mode){
 
-        const res = await axios.put(`http://localhost:5000/api/session/${editId}`,data)
+        const res = await api.put(`/api/session/${editId}`,data)
         alert(res.data.msg)
         setEditMode(false)
         setData({
@@ -336,8 +336,8 @@ const SessionManagement = () => {
 
       else{
 
-        const res = await axios.post(
-          'http://localhost:5000/api/session/register',
+        const res = await api.post(
+          '/api/session/register',
           data
         );
 
@@ -367,8 +367,8 @@ const SessionManagement = () => {
 
     try {
 
-      const res = await axios.get(
-        'http://localhost:5000/api/session/show'
+      const res = await api.get(
+        '/api/session/show'
       );
 
       console.log(res.data.session);
@@ -400,14 +400,14 @@ const SessionManagement = () => {
   }
 
   const handleDelete = async(a) =>{
-    const res = await axios.delete(`http://localhost:5000/api/session/${a}`)
+    const res = await api.delete(`/api/session/${a}`)
     alert(res.data.msg)
     handlefetch();
   }
 
   const handleBlock = async(item) =>{
     const newStatus = item.status === "active" ? "inactive" : "active";
-    const res = await axios.patch(`http://localhost:5000/api/session/${item._id}`,{status:newStatus})
+    const res = await api.patch(`/api/session/${item._id}`,{status:newStatus})
     alert(res.data.msg)
     handlefetch();
   }

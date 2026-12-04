@@ -4,6 +4,19 @@ const express = require("express");
 const routes = express.Router();
 
 const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+
+// YuvaIntern Week 5 (Task 5): passwords are stored as bcrypt hashes,
+// never as plain text (bcryptjs was already a dependency, but unused).
+// withoutPassword() strips the hash before a user record is sent to a
+// client. It works for a Mongoose document (toObject) and for a plain
+// object, so the login, list and profile responses never leak it.
+function withoutPassword(user) {
+    if (!user) return user;
+    const plain = typeof user.toObject === "function" ? user.toObject() : { ...user };
+    delete plain.password;
+    return plain;
+}
 
 // ==========================================
 // Register API
@@ -73,6 +86,10 @@ routes.post("/register", async (req, res) => {
 
         }
 
+        // Week 5: hash the password before it is stored. The plain
+        // password never reaches the database.
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         await User.create({
 
             name,
@@ -81,7 +98,7 @@ routes.post("/register", async (req, res) => {
             mobile,
             gender,
             dob,
-            password,
+            password: hashedPassword,
             sessionId,
             collegeId,
             course,
@@ -133,14 +150,28 @@ routes.post("/login", async (req, res) => {
 
         }
 
+        // Week 5: look the user up by email only, then compare the
+        // supplied password against the stored bcrypt hash. The old
+        // code matched { email, password } in plain text.
         const user = await User.findOne({
 
             email,
-            password,
 
         });
 
         if (!user) {
+
+            return res.json({
+
+                msg: "Invalid Email Or Password",
+
+            });
+
+        }
+
+        const passwordOk = await bcrypt.compare(password, user.password);
+
+        if (!passwordOk) {
 
             return res.json({
 
@@ -164,7 +195,7 @@ routes.post("/login", async (req, res) => {
 
             msg: "Login Successfully",
 
-            user,
+            user: withoutPassword(user),
 
         });
 
@@ -203,7 +234,7 @@ routes.get("/user", async (req, res) => {
 
             msg: "User Fetched Successfully",
 
-            user: data,
+            user: data.map(withoutPassword),
 
         });
 
@@ -249,7 +280,7 @@ routes.get("/profile/:id", async (req, res) => {
 
             msg: "Profile Found",
 
-            user: data,
+            user: withoutPassword(data),
 
         });
 
@@ -339,7 +370,12 @@ routes.put("/changepassword/:id", async (req, res) => {
         // }
 
         // user.password = newPassword;
-        if (user.password !== oldPassword) {
+        // Week 5: compare against the stored hash, then store the
+        // new password hashed. The old code compared and stored
+        // plain text.
+        const oldPasswordOk = await bcrypt.compare(oldPassword, user.password);
+
+        if (!oldPasswordOk) {
             return res.json({
                 msg: "Old Password Incorrect",
             });
@@ -351,7 +387,7 @@ routes.put("/changepassword/:id", async (req, res) => {
             });
         }
 
-        user.password = newPassword;
+        user.password = await bcrypt.hash(newPassword, 10);
 
         await user.save();
 

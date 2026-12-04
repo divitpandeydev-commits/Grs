@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
-import axios from "axios";
+import { api } from "../../api";
 
 const UpdateProfile = () => {
 
@@ -32,8 +32,8 @@ const UpdateProfile = () => {
 
     try {
 
-      const res = await axios.get(
-        `http://localhost:5000/api/user/profile/${userId}`
+      const res = await api.get(
+        `/api/user/profile/${userId}`
       );
 
 
@@ -71,8 +71,8 @@ const UpdateProfile = () => {
     e.preventDefault();
 
     try {
-      const res = await axios.put(
-        `http://localhost:5000/api/user/update/${userId}`,
+      const res = await api.put(
+        `/api/user/update/${userId}`,
         data
       );
 

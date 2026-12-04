@@ -4,7 +4,7 @@ import Badge from "react-bootstrap/Badge";
 import Alert from "react-bootstrap/Alert";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import axios from "axios";
+import { api } from "../../api";
 
 const Pending = () => {
 
@@ -22,8 +22,8 @@ const Pending = () => {
 
         try {
 
-            const res = await axios.get(
-                `http://localhost:5000/api/complaint/user/${userId}`
+            const res = await api.get(
+                `/api/complaint/user/${userId}`
             );
 
             const pendingComplaints = res.data.complaints.filter(

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getComplaintBadgeVariant } from "../../utils/status";
 import { useParams, useLocation, Link } from "react-router-dom";
 import Card from "react-bootstrap/Card";
 import Badge from "react-bootstrap/Badge";
@@ -88,20 +89,6 @@ const ComplaintDetail = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
-    const getBadge = (status) => {
-        switch (status) {
-            case "Pending":
-                return "warning";
-            case "In Progress":
-                return "info";
-            case "Not Proceed":
-                return "danger";
-            case "Closed":
-                return "success";
-            default:
-                return "secondary";
-        }
-    };
 
     // Still waiting for the first fetch, with nothing to show yet.
     if (loading) {
@@ -163,7 +150,7 @@ const ComplaintDetail = () => {
             <Card className="shadow">
                 <Card.Header className="d-flex justify-content-between align-items-center">
                     <h5 className="mb-0">{complaint.title}</h5>
-                    <Badge bg={getBadge(complaint.status)}>
+                    <Badge bg={getComplaintBadgeVariant(complaint.status)}>
                         {complaint.status}
                     </Badge>
                 </Card.Header>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
-import axios from "axios";
+import { api } from "../../api";
 
 const AddComplaint = () => {
 
@@ -22,8 +22,8 @@ const AddComplaint = () => {
   const fetchComplaintTypes = async () => {
     try {
 
-      const res = await axios.get(
-        "http://localhost:5000/api/complainttype/active"
+      const res = await api.get(
+        "/api/complainttype/active"
       );
 
       setComplaintTypes(res.data.complaintType);
@@ -50,8 +50,8 @@ const AddComplaint = () => {
 
     try {
 
-      const res = await axios.post(
-        "http://localhost:5000/api/complaint/add",
+      const res = await api.post(
+        "/api/complaint/add",
         data
       );
 

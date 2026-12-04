@@ -4,7 +4,7 @@ import Table from "react-bootstrap/Table";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
-import axios from "axios";
+import { api } from "../../api";
 
 const UserManagement = () => {
 
@@ -21,8 +21,8 @@ const UserManagement = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/user/user"
+            const res = await api.get(
+                "/api/user/user"
             );
 
             setUsers(res.data.user);
@@ -39,8 +39,8 @@ const UserManagement = () => {
 
         try {
 
-            const res = await axios.put(
-                `http://localhost:5000/api/user/block/${id}`
+            const res = await api.put(
+                `/api/user/block/${id}`
             );
 
             alert(res.data.msg);
@@ -59,8 +59,8 @@ const UserManagement = () => {
 
         try {
 
-            const res = await axios.put(
-                `http://localhost:5000/api/user/unblock/${id}`
+            const res = await api.put(
+                `/api/user/unblock/${id}`
             );
 
             alert(res.data.msg);

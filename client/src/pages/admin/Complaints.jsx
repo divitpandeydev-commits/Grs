@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { getComplaintBadgeVariant } from "../../utils/status";
 import Card from "react-bootstrap/Card";
 import Table from "react-bootstrap/Table";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
-import axios from "axios";
+import { api } from "../../api";
 
 const Complaints = () => {
 
@@ -18,8 +19,8 @@ const Complaints = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/complaint/all"
+            const res = await api.get(
+                "/api/complaint/all"
             );
 
             setComplaints(res.data.complaints);
@@ -52,8 +53,8 @@ const Complaints = () => {
 
         try {
 
-            const res = await axios.put(
-                `http://localhost:5000/api/complaint/update/${item._id}`,
+            const res = await api.put(
+                `/api/complaint/update/${item._id}`,
                 {
                     status: item.status,
                     adminReply: item.adminReply
@@ -72,27 +73,6 @@ const Complaints = () => {
 
     };
 
-    const getBadge = (status) => {
-
-        switch (status) {
-
-            case "Pending":
-                return "warning";
-
-            case "In Progress":
-                return "info";
-
-            case "Not Proceed":
-                return "danger";
-
-            case "Closed":
-                return "success";
-
-            default:
-                return "secondary";
-        }
-
-    };
 
     return (
 
@@ -181,7 +161,7 @@ const Complaints = () => {
                                     <td>
 
                                         <Badge
-                                            bg={getBadge(item.status)}
+                                            bg={getComplaintBadgeVariant(item.status)}
                                             className="mb-2"
                                         >
                                             {item.status}

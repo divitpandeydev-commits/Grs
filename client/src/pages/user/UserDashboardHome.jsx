@@ -876,7 +876,7 @@
 
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../../api";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Card from "react-bootstrap/Card";
@@ -917,8 +917,8 @@ const UserDashboardHome = () => {
 
       const userId = localStorage.getItem("userId");
 
-      const res = await axios.get(
-        `http://localhost:5000/api/complaint/user/${userId}`
+      const res = await api.get(
+        `/api/complaint/user/${userId}`
       );
 
       setComplaints(res.data.complaints);

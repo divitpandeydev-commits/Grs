@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getComplaintBadgeVariant } from "../../utils/status";
 import Card from "react-bootstrap/Card";
 import Badge from "react-bootstrap/Badge";
 import Alert from "react-bootstrap/Alert";
@@ -37,27 +38,6 @@ const MyComplaint = () => {
 
     };
 
-    const getBadge = (status) => {
-
-        switch (status) {
-
-            case "Pending":
-                return "warning";
-
-            case "In Progress":
-                return "info";
-
-            case "Not Proceed":
-                return "danger";
-
-            case "Closed":
-                return "success";
-
-            default:
-                return "secondary";
-        }
-
-    };
 
     return (
 
@@ -85,7 +65,7 @@ const MyComplaint = () => {
                                     {item.title}
                                 </h5>
 
-                                <Badge bg={getBadge(item.status)}>
+                                <Badge bg={getComplaintBadgeVariant(item.status)}>
                                     {item.status}
                                 </Badge>
 

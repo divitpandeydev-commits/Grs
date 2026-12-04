@@ -233,7 +233,7 @@ import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import Card from 'react-bootstrap/Card';
 import Table from 'react-bootstrap/Table';
-import axios from 'axios';
+import { api } from '../../api';
 import { useState, useEffect } from 'react';
 
 const ComplaintTypes = () => {
@@ -264,7 +264,7 @@ const ComplaintTypes = () => {
 
       if(mode){
 
-        const res = await axios.put(`http://localhost:5000/api/complainttype/${editId}`,data)
+        const res = await api.put(`/api/complainttype/${editId}`,data)
         alert(res.data.msg)
         setEditMode(false)
         setData({
@@ -276,8 +276,8 @@ const ComplaintTypes = () => {
 
       else{
 
-        const res = await axios.post(
-          'http://localhost:5000/api/complainttype/register',
+        const res = await api.post(
+          '/api/complainttype/register',
           data
         );
 
@@ -307,8 +307,8 @@ const ComplaintTypes = () => {
 
     try {
 
-      const res = await axios.get(
-        'http://localhost:5000/api/complainttype/show'
+      const res = await api.get(
+        '/api/complainttype/show'
       );
 
       console.log(res.data.complaintType);
@@ -341,14 +341,14 @@ const ComplaintTypes = () => {
   }
 
   const handleDelete = async(a) =>{
-    const res = await axios.delete(`http://localhost:5000/api/complainttype/${a}`)
+    const res = await api.delete(`/api/complainttype/${a}`)
     alert(res.data.msg)
     handlefetch();
   }
 
   const handleBlock = async(item) =>{
     const newStatus = item.status === "active" ? "inactive" : "active";
-    const res = await axios.patch(`http://localhost:5000/api/complainttype/${item._id}`,{status:newStatus})
+    const res = await api.patch(`/api/complainttype/${item._id}`,{status:newStatus})
     alert(res.data.msg)
     handlefetch();
   }

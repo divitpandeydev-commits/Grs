@@ -152,7 +152,7 @@
 // export default ChangePassword;
 
 import React, { useState } from "react";
-import axios from "axios";
+import { api } from "../../api";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
@@ -182,8 +182,8 @@ const ChangePassword = () => {
     }
 
     try {
-      const res = await axios.put(
-        `http://localhost:5000/api/admin/changepassword/${adminId}`,
+      const res = await api.put(
+        `/api/admin/changepassword/${adminId}`,
         {
           currentPassword: data.currentPassword,
           newPassword: data.newPassword,

@@ -11,6 +11,7 @@ const ComplaintType = require('./models/complaintType');
 const User = require('./models/User');
 const Complaint = require('./models/Complaint');
 const Forum = require('./models/Forum');
+const bcrypt = require('bcryptjs');
 
 async function seedDatabase() {
     try {
@@ -18,12 +19,17 @@ async function seedDatabase() {
         console.log("Connected to MongoDB for seeding...");
 
         // 1. Seed or Update Admins
+        // Week 5: seed the admin passwords hashed, matching the bcrypt
+        // hashing now done at registration (routes/adminRoute.js).
+        const adminPassword = await bcrypt.hash("12345", 10);
+        const universityAdminPassword = await bcrypt.hash("admin123", 10);
+
         const existingAdmin = await Admin.findOne({ email: "admin@gmail.com" });
         if (!existingAdmin) {
             await Admin.create({
                 name: "Administrator",
                 email: "admin@gmail.com",
-                password: "12345"
+                password: adminPassword
             });
             console.log("Created default admin: admin@gmail.com / 12345");
         } else {
@@ -35,7 +41,7 @@ async function seedDatabase() {
             await Admin.create({
                 name: "Dean of Student Welfare",
                 email: "admin@university.edu",
-                password: "admin123"
+                password: universityAdminPassword
             });
             console.log("Created secondary admin: admin@university.edu / admin123");
         }
@@ -260,6 +266,15 @@ async function seedDatabase() {
                 status: "active"
             }
         ];
+
+        // Week 5: hash the seed users' passwords, matching the bcrypt
+        // hashing now done at registration. The plain passwords below
+        // are still the login credentials printed at the end of this
+        // script. (Re-seeding re-hashes them, which is harmless: each
+        // run stores a fresh hash of the same password.)
+        for (const u of usersData) {
+            u.password = await bcrypt.hash(u.password, 10);
+        }
 
         const seededUsers = [];
         for (const u of usersData) {

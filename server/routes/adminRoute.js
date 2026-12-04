@@ -70,6 +70,11 @@ const express = require("express");
 const routes = express.Router();
 const Admin = require("../models/Admin");
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+
+// YuvaIntern Week 5 (Task 5): admin passwords are stored as bcrypt
+// hashes, never as plain text (bcryptjs was already a dependency,
+// but unused).
 
 // ===============================
 // Admin Register
@@ -96,10 +101,11 @@ routes.post("/register", async (req, res) => {
       });
     }
 
+    // Week 5: hash the password before it is stored.
     const admin = new Admin({
       name,
       email,
-      password,
+      password: await bcrypt.hash(password, 10),
     });
 
     await admin.save();
@@ -137,7 +143,11 @@ routes.post("/login", async (req, res) => {
       });
     }
 
-    if (user.password === password) {
+    // Week 5: compare against the stored bcrypt hash. The old code
+    // compared plain text.
+    const passwordOk = await bcrypt.compare(password, user.password);
+
+    if (passwordOk) {
       const token = jwt.sign(
         { id: user._id },
         process.env.JWT_SECRET,
@@ -201,7 +211,14 @@ routes.put("/changepassword/:id", async (req, res) => {
 
     // admin.password = newPassword;
 
-    if (admin.password !== currentPassword) {
+    // Week 5: compare against the stored hash, then store the new
+    // password hashed.
+    const currentPasswordOk = await bcrypt.compare(
+      currentPassword,
+      admin.password
+    );
+
+    if (!currentPasswordOk) {
   return res.json({
     success: false,
     msg: "Current Password is Incorrect",
@@ -215,7 +232,7 @@ if (currentPassword === newPassword) {
   });
 }
 
-admin.password = newPassword;
+admin.password = await bcrypt.hash(newPassword, 10);
 
     await admin.save();
 

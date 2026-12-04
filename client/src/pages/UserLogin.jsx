@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.png";
-import axios from "axios";
+import { api } from "../api";
 
 function UserLogin() {
 
@@ -28,8 +28,8 @@ function UserLogin() {
 
     try {
 
-      const res = await axios.post(
-        "http://localhost:5000/api/user/login",
+      const res = await api.post(
+        "/api/user/login",
         data
       );
 

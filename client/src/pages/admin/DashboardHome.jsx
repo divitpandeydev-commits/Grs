@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../../api";
 
 import Card from "react-bootstrap/Card";
 import Row from "react-bootstrap/Row";
@@ -48,8 +48,8 @@ const DashboardHome = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/user/user"
+            const res = await api.get(
+                "/api/user/user"
             );
 
             if (res.data.user) {
@@ -68,8 +68,8 @@ const DashboardHome = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/complaint/all"
+            const res = await api.get(
+                "/api/complaint/all"
             );
 
             if (res.data.complaints) {
@@ -88,8 +88,8 @@ const DashboardHome = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/forum/all"
+            const res = await api.get(
+                "/api/forum/all"
             );
 
             if (res.data.forum) {

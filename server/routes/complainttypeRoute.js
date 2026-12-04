@@ -1,7 +1,7 @@
 const express = require('express');
 const routes = express.Router();
 
-const ComplaintType = require('../models/ComplaintType');
+const ComplaintType = require('../models/complaintType'); // Week 5 fix: the file is complaintType.js (lowercase c); the old capital-C path crashed the router on Linux.
 
 // Register API
 routes.post('/register', async (req, res) => {

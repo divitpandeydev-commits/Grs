@@ -760,7 +760,7 @@
 
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../../api";
 
 import Card from "react-bootstrap/Card";
 import Row from "react-bootstrap/Row";
@@ -785,8 +785,8 @@ const DiscussionForum = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/forum/all"
+            const res = await api.get(
+                "/api/forum/all"
             );
 
             if (res.data.success) {
@@ -807,9 +807,9 @@ const DiscussionForum = () => {
 
         try {
 
-            const res = await axios.put(
+            const res = await api.put(
 
-                `http://localhost:5000/api/forum/reply/${id}`,
+                `/api/forum/reply/${id}`,
 
                 {
                     reply: reply[id]
@@ -842,9 +842,9 @@ const DiscussionForum = () => {
 
         try {
 
-            const res = await axios.delete(
+            const res = await api.delete(
 
-                `http://localhost:5000/api/forum/delete/${id}`
+                `/api/forum/delete/${id}`
 
             );
 

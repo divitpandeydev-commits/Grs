@@ -175,7 +175,7 @@
 
 import React from 'react';
 import Button from 'react-bootstrap/Button';
-import axios from 'axios';
+import { api } from '../../api';
 import Form from 'react-bootstrap/Form';
 import Card from 'react-bootstrap/Card';
 import Table from 'react-bootstrap/Table';
@@ -202,7 +202,7 @@ const CollegeManagement = () => {
     try {
      if(mode){
 
-      const res = await axios.put(`http://localhost:5000/api/college/${editId}`,data)
+      const res = await api.put(`/api/college/${editId}`,data)
       alert(res.data.msg)
       setEditMode(false)
       setData({
@@ -214,7 +214,7 @@ const CollegeManagement = () => {
      }
      
      else{
-          const res = await axios.post(`http://localhost:5000/api/college/register`,data)
+          const res = await api.post(`/api/college/register`,data)
           console.log(res);
           window.alert(res.data.msg)
           handlefetch();
@@ -235,7 +235,7 @@ const CollegeManagement = () => {
   // fetch data
   const handlefetch = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/college/show')
+      const res = await api.get('/api/college/show')
       console.log(res.data);
       setCollege(res.data.college)
 
@@ -262,14 +262,14 @@ const CollegeManagement = () => {
   console.log(data);
   
  const handleDelete = async(a) =>{
-  const res  = await axios.delete(`http://localhost:5000/api/college/${a}`)
+  const res  = await api.delete(`/api/college/${a}`)
   alert(res.data.msg)
   handlefetch();
  }
 
  const handleBlock = async(item) =>{
   const newStatus = item.status === "active" ? "inactive" : "active";
-  const res = await axios.patch(`http://localhost:5000/api/college/${item._id}`,{status:newStatus})
+  const res = await api.patch(`/api/college/${item._id}`,{status:newStatus})
   alert(res.data.msg)
   handlefetch();
  }

@@ -4,7 +4,7 @@ import Table from "react-bootstrap/Table";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
-import axios from "axios";
+import { api } from "../../api";
 
 const BlockedUsers = () => {
 
@@ -21,8 +21,8 @@ const BlockedUsers = () => {
 
         try {
 
-            const res = await axios.get(
-                "http://localhost:5000/api/user/user"
+            const res = await api.get(
+                "/api/user/user"
             );
 
             const blockedUsers = res.data.user.filter(
@@ -43,8 +43,8 @@ const BlockedUsers = () => {
 
         try {
 
-            const res = await axios.put(
-                `http://localhost:5000/api/user/unblock/${id}`
+            const res = await api.put(
+                `/api/user/unblock/${id}`
             );
 
             alert(res.data.msg);
