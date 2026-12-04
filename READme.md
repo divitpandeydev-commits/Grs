@@ -49,20 +49,50 @@ A full-stack Grievance Redressal System built with **React**, **Node.js**, **Exp
 Grs/
 ├── client/              # React frontend (Vite)
 │   ├── src/
+│   │   ├── api.js       # Shared Axios instance (API base URL in one place)
 │   │   ├── pages/       # Admin and User views
 │   │   ├── assets/      # Static icons and graphics
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── .env.example     # Optional: VITE_API_BASE_URL override
 │   └── package.json
 ├── server/              # Node/Express backend
 │   ├── config/          # Database configuration
 │   ├── models/          # Mongoose data models
 │   ├── routes/          # Express API route handlers
+│   ├── tests/           # API tests (node --test)
+│   ├── API.md           # Full API documentation (39 endpoints)
 │   ├── index.js         # Entry point
 │   ├── .env.example     # Environment variable template
 │   └── package.json
 └── README.md
 ```
+
+---
+
+## 🔗 How the front end and back end connect
+
+The frontend (Vite dev server, http://localhost:5173) talks to the
+backend (Express, http://localhost:5000) over HTTP with Axios. Every
+page loads its data with `useState` / `useEffect` and an Axios call —
+for example the complaints list fetches
+`GET /api/complaint/user/:userId`, and the complaint detail page fetches
+`GET /api/complaint/:id`, so it works from a direct link or a refresh
+as well as from the list.
+
+The backend address lives in one place for the pages that have been
+moved over: `client/src/api.js` creates a shared Axios instance whose
+base URL is `VITE_API_BASE_URL` from `client/.env` (see
+`client/.env.example`), defaulting to `http://localhost:5000`. Older
+pages still build their request URLs with the address hardcoded; moving
+them to the shared module is follow-up work.
+
+When the back end cannot be reached, the pages that have been wired up
+show a plain message instead of a blank page or a crash, and the
+complaint detail page falls back to the copy passed from the list with
+a warning that it may not be the latest. Full endpoint documentation
+is in [`server/API.md`](server/API.md); API tests run with
+`npm test` from `server/`.
 
 ---
 
