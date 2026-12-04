@@ -5,6 +5,7 @@ import Alert from "react-bootstrap/Alert";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 const MyComplaint = () => {
 
@@ -140,6 +141,14 @@ const MyComplaint = () => {
                                         : "No reply from admin yet."}
 
                                 </Alert>
+
+                                <Link
+                                    to={`/user/my-complaints/${item._id}`}
+                                    state={{ complaint: item }}
+                                    className="btn btn-primary"
+                                >
+                                    View details
+                                </Link>
 
                             </Card.Body>
 

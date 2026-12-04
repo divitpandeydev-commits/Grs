@@ -21,6 +21,7 @@ import Pending from './pages/user/Pending'
 import Closed from './pages/user/Closed'
 import UpdateProfile from './pages/user/UpdateProfile'
 import MyComplaint from './pages/user/MyComplaint'
+import ComplaintDetail from './pages/user/ComplaintDetail'
 import UserDiscussionForum from './pages/user/UserDiscussionForum'
 import UserChangePassword from './pages/user/UserChangePassword'
 import AdminProtected from './pages/admin/AdminProtected'
@@ -72,6 +73,7 @@ const App = () => {
   <Route index element={<UserDashboardHome/>} />
   <Route path='add-complaint' element={<AddComplaint/>} />
   <Route path='my-complaints' element={<MyComplaint/>} />
+  <Route path='my-complaints/:id' element={<ComplaintDetail/>} />
   <Route path='pending' element={<Pending/>} />
   <Route path='closed' element={<Closed/>} />
   <Route path='forum' element={<UserDiscussionForum/>} />
