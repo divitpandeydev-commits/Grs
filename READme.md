@@ -39,6 +39,7 @@ A full-stack Grievance Redressal System built with **React**, **Node.js**, **Exp
   - Bcrypt.js
   - Nodemailer
   - CORS & Dotenv
+  - API documentation: [`server/API.md`](server/API.md) — all 39 endpoints, schemas, auth and setup
 
 ---
 

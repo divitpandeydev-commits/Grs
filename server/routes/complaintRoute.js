@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
 
 const Complaint = require("../models/Complaint");
 
@@ -79,6 +80,45 @@ router.get("/user/:id", async (req, res) => {
 
     res.json({
       complaints,
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({
+      msg: "Server Error",
+    });
+  }
+});
+
+// ===========================
+// Get One Complaint by ID
+// Added in YuvaIntern Week 3 (Task 3). Lets the Task 2 detail view
+// fetch a single complaint directly instead of relying on the list.
+// Unlike most older routes in this file, which answer with HTTP 200
+// even for errors, this endpoint uses proper status codes:
+// 400 for a malformed id, 404 when no complaint has that id.
+// ===========================
+router.get("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        msg: "Invalid complaint id",
+      });
+    }
+
+    const complaint = await Complaint.findById(id)
+      .populate("userId")
+      .populate("complaintTypeId");
+
+    if (!complaint) {
+      return res.status(404).json({
+        msg: "Complaint not found",
+      });
+    }
+
+    res.json({
+      complaint,
     });
   } catch (err) {
     console.log(err);
