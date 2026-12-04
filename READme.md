@@ -147,3 +147,9 @@ from `client/` (6 tests).
 
 ## 🔒 License
 This project is licensed under the ISC License.
+
+---
+
+## 🚀 Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the full deployment guide (Vercel front end, Render back end, MongoDB Atlas), the verification checklist, troubleshooting, and the maintenance plan.
